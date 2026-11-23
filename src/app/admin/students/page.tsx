@@ -25,6 +25,7 @@ import {
 import { SearchableSelect } from "@/components/ui/searchable-select";
 import { Pagination } from "@/components/ui/pagination";
 import { StatusBadge } from "@/components/common/status-badge";
+import { StudentPhoto } from "@/components/common/student-photo";
 import { formatDate } from "@/lib/utils";
 import { confirm, prompt } from "@/components/ui/confirm-dialog";
 import { store, useStudents, useCenters, useCategories } from "@/services";
@@ -294,6 +295,7 @@ export default function AdminStudentsPage() {
                     aria-label={`Select ${s.full_name}`}
                     className="mt-1"
                   />
+                  <StudentPhoto url={s.photo_url} name={s.full_name} caption={s.roll_number} className="size-11" />
                   <div className="min-w-0">
                     <p className="truncate font-medium">{s.full_name}</p>
                     <p className="font-mono text-[11px] text-muted-foreground">{s.roll_number}</p>
@@ -360,7 +362,12 @@ export default function AdminStudentsPage() {
                   />
                 </TableCell>
                 <TableCell className="font-mono text-xs">{s.roll_number}</TableCell>
-                <TableCell className="font-medium">{s.full_name}</TableCell>
+                <TableCell className="font-medium">
+                  <div className="flex items-center gap-2.5">
+                    <StudentPhoto url={s.photo_url} name={s.full_name} caption={s.roll_number} />
+                    <span>{s.full_name}</span>
+                  </div>
+                </TableCell>
                 <TableCell>{s.phone ?? "—"}</TableCell>
                 <TableCell>{s.category_name}</TableCell>
                 <TableCell>{s.center_name}</TableCell>
