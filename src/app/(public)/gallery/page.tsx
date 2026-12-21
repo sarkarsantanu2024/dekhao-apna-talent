@@ -9,7 +9,7 @@ export default function GalleryPage() {
       <PageHero
         eyebrow="Gallery"
         title={<>Moments full of <span className="text-gradient">smiles & sparkle!</span></>}
-        subtitle="Browse photos, videos and reels by year — from district auditions to the big national-stage finale."
+        subtitle="Real moments from the 2026 final round in Kolkata — dance, song, mental math, other talents and awards."
       />
       <GalleryView />
     </>

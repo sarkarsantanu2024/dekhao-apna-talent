@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRef } from "react";
 import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
-import { Cake, Trophy, Store, Play, ArrowRight } from "lucide-react";
+import { Cake, Trophy, Store, Star, Camera, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EVENT_YEAR } from "@/constants";
 import { Magnetic } from "./magnetic";
@@ -39,37 +39,36 @@ export function VideoHero() {
   return (
     <section
       ref={root}
-      className="relative isolate overflow-hidden bg-band-butter pt-32 pb-20 sm:pt-36 lg:pt-44 lg:pb-28"
+      className="relative isolate flex min-h-[100svh] w-full items-center overflow-hidden bg-ink text-[#f8f1e3]"
     >
-      {/* warm paper depth */}
-      <div
-        aria-hidden
-        className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_85%_8%,rgba(199,146,51,0.16),transparent_46%),radial-gradient(circle_at_5%_90%,rgba(192,106,63,0.10),transparent_50%)]"
-      />
-      <div aria-hidden className="paper-grain pointer-events-none absolute inset-0 -z-10 opacity-60" />
+      {/* Full-width media banner behind the copy */}
+      <div data-hero-media className="absolute inset-0 z-0">
+        <HeroMedia variant="bleed" />
+      </div>
 
-      <div className="container relative mx-auto grid items-center gap-12 px-6 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
-        {/* Left — editorial copy */}
-        <div className="min-w-0">
+      {/* Copy — the wrapper lets clicks through to the media (play buttons,
+          arrows); only the copy block itself is interactive. */}
+      <div className="pointer-events-none container relative z-20 mx-auto px-6 pt-32 pb-28 sm:pt-36 lg:pt-40 lg:pb-32">
+        <div className="pointer-events-auto max-w-2xl min-w-0">
           <div data-hero-eyebrow className="flex items-center gap-4">
             <span className="h-px w-10 bg-gold" />
-            <span className="eyebrow text-gold-deep">The Inaugural Edition · {EVENT_YEAR}</span>
+            <span className="eyebrow text-gold-soft">The Inaugural Edition · {EVENT_YEAR}</span>
           </div>
 
-          <h1 className="mt-7 font-display font-semibold leading-[0.92] tracking-[-0.03em]">
+          <h1 className="mt-7 font-display font-semibold leading-[0.92] tracking-[-0.03em] drop-shadow-[0_2px_24px_rgba(0,0,0,0.35)]">
             <span className="block overflow-hidden">
-              <span data-hero-line className="block text-5xl sm:text-6xl md:text-[4.4rem]">
+              <span data-hero-line className="block text-5xl sm:text-6xl md:text-[5rem]">
                 Dekhao Apna
               </span>
             </span>
             <span className="block overflow-hidden pb-2">
-              <span data-hero-line className="block text-6xl italic text-gold-deep sm:text-7xl md:text-[5.4rem]">
+              <span data-hero-line className="block text-6xl italic text-gold-soft sm:text-7xl md:text-[6rem]">
                 Talent.
               </span>
             </span>
           </h1>
 
-          <p data-hero-sub className="mt-7 max-w-md text-lg leading-relaxed text-muted-foreground">
+          <p data-hero-sub className="mt-7 max-w-lg text-lg leading-relaxed text-[#f3ead9]/85">
             Mind Mantra Abacus presents its first-ever national talent stage for children
             6–14. Dance, sing, solve mental math or bring your own gift — and shine before
             celebrated judges.
@@ -80,9 +79,9 @@ export function VideoHero() {
               <span
                 key={c.label}
                 data-hero-chip
-                className="inline-flex items-center gap-2 rounded-full border border-ink/15 bg-card/70 px-4 py-2 text-sm font-medium text-foreground backdrop-blur-sm"
+                className="inline-flex items-center gap-2 rounded-full border border-[#f3ead9]/20 bg-ink/40 px-4 py-2 text-sm font-medium text-[#f8f1e3] backdrop-blur-md"
               >
-                <c.Icon className="size-4 text-gold-deep" strokeWidth={1.75} />
+                <c.Icon className="size-4 text-gold-soft" strokeWidth={1.75} />
                 {c.label}
               </span>
             ))}
@@ -92,13 +91,18 @@ export function VideoHero() {
             <Magnetic data-hero-cta>
               <Button asChild variant="fun" size="xl" className="group">
                 <Link href="/gallery" className="inline-flex items-center gap-2">
-                  <Play className="size-4 fill-current" strokeWidth={0} />
-                  Watch the finale
+                  <Camera className="size-4" strokeWidth={2} />
+                  See the 2026 finale
                 </Link>
               </Button>
             </Magnetic>
             <Magnetic data-hero-cta>
-              <Button asChild variant="outline" size="xl" className="group">
+              <Button
+                asChild
+                variant="outline"
+                size="xl"
+                className="group border-[#f3ead9]/40 bg-transparent text-[#f8f1e3] hover:border-[#f8f1e3] hover:bg-[#f8f1e3] hover:text-ink"
+              >
                 <Link href="/categories" className="inline-flex items-center gap-2">
                   Explore categories
                   <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" strokeWidth={1.75} />
@@ -107,15 +111,13 @@ export function VideoHero() {
             </Magnetic>
           </div>
         </div>
+      </div>
 
-        {/* Right — editorial media carousel with a rotating gold seal */}
-        <div data-hero-media className="relative mx-auto w-full min-w-0 max-w-xl lg:max-w-none">
-          <HeroMedia />
-
-          {/* Rotating circular seal — premium-playful signature */}
+      {/* Rotating circular seal — premium-playful signature */}
+      <div className="pointer-events-none absolute right-6 top-28 z-20 sm:right-10 lg:right-16 lg:top-32">
           <div
             data-hero-seal
-            className="absolute -left-7 -top-7 z-30 hidden size-28 place-items-center rounded-full bg-card shadow-float sm:grid"
+            className="hidden size-28 place-items-center rounded-full bg-card shadow-float md:grid"
           >
             <svg viewBox="0 0 100 100" className="animate-spin-slow size-full">
               <defs>
@@ -128,10 +130,9 @@ export function VideoHero() {
               </text>
             </svg>
             <span className="absolute grid size-12 place-items-center rounded-full bg-gold text-ink">
-              <Play className="size-4 translate-x-px fill-current" strokeWidth={0} />
+              <Star className="size-4 fill-current" strokeWidth={0} />
             </span>
           </div>
-        </div>
       </div>
     </section>
   );

@@ -17,16 +17,11 @@ const USE_LOCAL_MEDIA = false;
 /* ---------- helpers ---------- */
 /** A file under /public/images (e.g. local("hero/hero.mp4") → /images/hero/hero.mp4). */
 const local = (path: string) => `/images/${path}`;
-/** Bundled, offline-safe placeholder PHOTO. Returns one of the local dummy
- *  event photos in /public/images/placeholders/photos (no network — reliable
- *  on any connection), chosen deterministically by `lock` so each slot stays
- *  stable across reloads. These are stand-ins — replace with real audition/
- *  event photos by dropping files in /public/images and flipping
- *  USE_LOCAL_MEDIA, or just edit the arrays below.
- *  NOTE: `w`/`h` are accepted for call-site compatibility but unused. */
-const PHOTO_COUNT = 14;
-const photo = (n: number) => `/images/placeholders/photos/p${(Math.abs(Math.round(n)) % PHOTO_COUNT) + 1}.jpg`;
-const flick = (_keyword: string, lock: number, _w = 1200, _h = 900) => photo(lock);
+/** Real photos from the 2026 Kolkata final round (Day 1 + Day 2 Drive folders),
+ *  rotated upright and web-sized, in /public/images/event-2026. Each file is
+ *  used in exactly ONE place on the site — keep it that way when swapping.
+ *  The original Drive filename for each is listed in event-2026/_sources.json. */
+const ev = (name: string) => `/images/event-2026/${name}.jpg`;
 
 /* ---------- hero ---------- */
 export const HERO_VIDEO = USE_LOCAL_MEDIA
@@ -63,30 +58,16 @@ export type HeroSlide =
   | { kind: "facebook"; url: string; caption?: string }
   | { kind: "embed"; url: string; caption?: string };
 
-export const HERO_MEDIA: HeroSlide[] = USE_LOCAL_MEDIA
-  ? [
-      { kind: "video", src: local("hero/hero.mp4"), poster: local("hero/hero-poster.jpg"), caption: "First look · 2026" },
-      { kind: "image", src: local("hero/slide-1.jpg"), alt: "Young performer on stage", caption: "Audition day" },
-      { kind: "image", src: local("hero/slide-2.jpg"), alt: "Proud parents cheering", caption: "Every cheer counts" },
-      { kind: "image", src: local("hero/slide-3.jpg"), alt: "Backstage excitement", caption: "Backstage smiles" },
-      // Examples — uncomment & edit once you have the links:
-      // { kind: "youtube",  id: "dQw4w9WgXcQ", caption: "Launch reel" },
-      // { kind: "facebook", url: "https://www.facebook.com/MindMantra/videos/123456789/", caption: "On Facebook" },
-      // { kind: "embed",    url: "https://www.youtube.com/embed/live_stream?channel=XXXX", caption: "Live now" },
-    ]
-  : [
-      {
-        // Video plays from a CDN; if the network can't reach it, the local
-        // poster still shows. Swap src for your own /public mp4 anytime.
-        kind: "video",
-        src: "https://videos.pexels.com/video-files/3196284/3196284-uhd_2560_1440_25fps.mp4",
-        poster: photo(0),
-        caption: "First look · 2026",
-      },
-      { kind: "image", src: photo(4), alt: "Young performer on stage", caption: "Audition day" },
-      { kind: "image", src: photo(3), alt: "A song from the heart", caption: "Every voice matters" },
-      { kind: "image", src: photo(1), alt: "Lights, crowd, the big stage", caption: "The national stage" },
-    ];
+export const HERO_MEDIA: HeroSlide[] = [
+  { kind: "image", src: ev("hero-1"), alt: "A young performer under the lights of the final-round stage", caption: "Final round · Kolkata 2026" },
+  { kind: "image", src: ev("hero-2"), alt: "Classical dancer in front of the Dekhao Apna Talent backdrop", caption: "Dance on the big stage" },
+  { kind: "image", src: ev("hero-3"), alt: "Young singer performing on the lit stage", caption: "Every voice matters" },
+  { kind: "image", src: ev("hero-4"), alt: "A packed auditorium of families cheering", caption: "A full house" },
+  { kind: "image", src: ev("hero-5"), alt: "Winners with their certificates on the awards stage", caption: "Awards night" },
+  // Video / embeds also work here, e.g.:
+  // { kind: "youtube",  id: "dQw4w9WgXcQ", caption: "Launch reel" },
+  // { kind: "facebook", url: "https://www.facebook.com/MindMantra/videos/123456789/", caption: "On Facebook" },
+];
 
 /* ---------- judges (used on home + about pages) ---------- */
 /* Drop real headshots at public/images/judges/<file>. These are always local. */
@@ -110,27 +91,23 @@ export const JUDGES = [
 ];
 
 /* ════════════════════════════════════════════════════════════════════════
-   GALLERY — year-wise + section-wise archive
-   Filter dimensions used by /gallery: YEAR (2024/25/26) × SECTION
-   (Finale · Auditions · Dance · Song · Math · Other) and media kind
-   (photos · videos · reels).
+   GALLERY — real event media only
+   Every photo below is from the 2026 Kolkata final round (Drive folders
+   "DEKHAO APNA TALENT 2026_DAY 1 / DAY 2"), stored in
+   /public/images/event-2026. No placeholders: if a year, section or media
+   kind has nothing real, the gallery hides that filter.
 
-   Local filenames live under public/images/gallery/<year>/… — see the
-   README for the full list.
+   To add more: drop the file in /public/images/event-2026 and add a row.
+   Don't reuse a file that's already on another page (hero, latest
+   moments, categories) — event-2026/_sources.json lists what's used.
    ════════════════════════════════════════════════════════════════════════ */
 
-export const GALLERY_YEARS = [2026, 2025, 2024] as const;
+/** Editions that have real media. Add 2027 here when it happens. */
+export const GALLERY_YEARS = [2026] as const;
 export type GalleryYear = (typeof GALLERY_YEARS)[number];
 
 /** Section/category tags shared by photos and videos. */
-export const GALLERY_SECTIONS = [
-  "Finale",
-  "Auditions",
-  "Dance",
-  "Song",
-  "Math",
-  "Other",
-] as const;
+export const GALLERY_SECTIONS = ["Finale", "Dance", "Song", "Math", "Other"] as const;
 export type GalleryTag = (typeof GALLERY_SECTIONS)[number];
 
 export type GalleryPhoto = {
@@ -140,6 +117,9 @@ export type GalleryPhoto = {
   tag: GalleryTag;
   /** Optional — set on /gallery items; omitted on curated home previews. */
   year?: GalleryYear;
+  /** Intrinsic size, used by the gallery's masonry layout. */
+  width?: number;
+  height?: number;
 };
 export type GalleryVideo = {
   id: string;
@@ -151,135 +131,99 @@ export type GalleryVideo = {
 };
 export type GalleryShort = GalleryVideo;
 
-/* Search keywords per section so placeholder photos are topically relevant. */
-const SECTION_KEYWORD: Record<GalleryTag, string> = {
-  Finale: "concert",
-  Auditions: "performance",
-  Dance: "dance",
-  Song: "singing",
-  Math: "mathematics",
-  Other: "children",
-};
-
-/* What kinds of shot each section shows in the archive. `file` is the local
-   filename stem under public/images/gallery/<year>/ (e.g. "finale-1"). */
-const RAW_SPECS: { tag: GalleryTag; alt: string }[] = [
-  { tag: "Finale", alt: "National stage finale lights" },
-  { tag: "Finale", alt: "Award ceremony moment" },
-  { tag: "Auditions", alt: "District audition round" },
-  { tag: "Auditions", alt: "Backstage warm-up" },
-  { tag: "Dance", alt: "Classical dance performance" },
-  { tag: "Dance", alt: "Group dance set" },
-  { tag: "Song", alt: "Solo song performance" },
-  { tag: "Song", alt: "Choir on stage" },
-  { tag: "Math", alt: "Mental Math Olympiad round" },
-  { tag: "Other", alt: "Special talent act" },
-];
-const _tagCount: Partial<Record<GalleryTag, number>> = {};
-const PHOTO_SPECS = RAW_SPECS.map((s) => {
-  const n = (_tagCount[s.tag] = (_tagCount[s.tag] ?? 0) + 1);
-  return { ...s, file: `${s.tag.toLowerCase()}-${n}` };
-});
-
-/** Full archive: every year × every section spec. */
-export const GALLERY_PHOTOS: GalleryPhoto[] = GALLERY_YEARS.flatMap((year, yi) =>
-  PHOTO_SPECS.map((spec, i) => ({
-    id: `p-${year}-${i}`,
-    src: USE_LOCAL_MEDIA
-      ? local(`gallery/${year}/${spec.file}.jpg`)
-      : flick(SECTION_KEYWORD[spec.tag], yi * 100 + i),
-    alt: `${spec.alt} · ${year}`,
-    tag: spec.tag,
-    year,
-  })),
-);
-
-/* Reusable placeholder clips (used only when USE_LOCAL_MEDIA = false). */
-const HVIDEOS = [
-  "https://videos.pexels.com/video-files/4761711/4761711-hd_1920_1080_24fps.mp4",
-  "https://videos.pexels.com/video-files/8419050/8419050-hd_1920_1080_25fps.mp4",
-  "https://videos.pexels.com/video-files/3196284/3196284-hd_1920_1080_25fps.mp4",
-];
-const VVIDEOS = [
-  "https://videos.pexels.com/video-files/5495840/5495840-hd_1080_1920_30fps.mp4",
-  "https://videos.pexels.com/video-files/6963744/6963744-hd_1080_1920_30fps.mp4",
-  "https://videos.pexels.com/video-files/8419076/8419076-hd_1080_1920_30fps.mp4",
-  "https://videos.pexels.com/video-files/5752729/5752729-hd_1080_1920_30fps.mp4",
+const GALLERY_2026: { file: string; tag: GalleryTag; alt: string; portrait?: boolean }[] = [
+  // Finale — stage, awards, people
+  { file: "gallery-finale-1", tag: "Finale", alt: "All finalists together on the final-round stage" },
+  { file: "gallery-finale-2", tag: "Finale", alt: "Young performers receiving their awards" },
+  { file: "g-finale-06", tag: "Finale", alt: "A beaming winner collects her certificate" },
+  { file: "g-finale-03", tag: "Finale", alt: "Guests of honour on stage" },
+  { file: "g-finale-04", tag: "Finale", alt: "Centre partners being honoured" },
+  { file: "g-finale-05", tag: "Finale", alt: "Centre partners with their certificates" },
+  { file: "gallery-auditions-1", tag: "Finale", alt: "Judges' panel scoring the final round" },
+  { file: "g-finale-02", tag: "Finale", alt: "The live band keeping the energy up" },
+  { file: "g-finale-01", tag: "Finale", alt: "Families cheering from the auditorium" },
+  { file: "gallery-auditions-2", tag: "Finale", alt: "Performers in costume waiting for their turn" },
+  { file: "g-finale-07", tag: "Finale", alt: "Chatting with young performers in the audience" },
+  // Dance
+  { file: "gallery-dance-1", portrait: true, tag: "Dance", alt: "Classical dance in a pink costume" },
+  { file: "gallery-dance-2", portrait: true, tag: "Dance", alt: "Bengali dance in a red-and-white saree" },
+  { file: "g-dance-01", portrait: true, tag: "Dance", alt: "Folk dance in a red saree" },
+  { file: "g-dance-02", portrait: true, tag: "Dance", alt: "Bharatanatyam in maroon and blue" },
+  { file: "g-dance-03", tag: "Dance", alt: "Contemporary dance — a floor pose" },
+  { file: "g-dance-04", portrait: true, tag: "Dance", alt: "Dancing in a yellow saree" },
+  { file: "g-dance-05", portrait: true, tag: "Dance", alt: "Bharatanatyam in blue and gold" },
+  { file: "g-dance-06", portrait: true, tag: "Dance", alt: "Graceful dance in a red lehenga" },
+  { file: "g-dance-07", portrait: true, tag: "Dance", alt: "Dance in a white dhoti" },
+  { file: "g-dance-08", portrait: true, tag: "Dance", alt: "Hip-hop moves in sequins" },
+  { file: "g-dance-09", portrait: true, tag: "Dance", alt: "Folk dance with a banana leaf" },
+  { file: "g-dance-10", portrait: true, tag: "Dance", alt: "Dance in a teal lehenga" },
+  { file: "g-dance-11", portrait: true, tag: "Dance", alt: "High-energy folk dance" },
+  { file: "g-dance-12", portrait: true, tag: "Dance", alt: "Classical dance — a deep pose" },
+  // Song
+  { file: "gallery-song-1", tag: "Song", alt: "Solo singer on the main stage" },
+  { file: "gallery-song-2", portrait: true, tag: "Song", alt: "Singer performing at the microphone" },
+  { file: "g-song-01", tag: "Song", alt: "Singing with the harmonium" },
+  { file: "g-song-02", tag: "Song", alt: "Solo performance under the lights" },
+  { file: "g-song-03", tag: "Song", alt: "A confident young singer" },
+  { file: "g-song-04", tag: "Song", alt: "Singing in a sky-blue dress" },
+  { file: "g-song-05", tag: "Song", alt: "Taking the big stage solo" },
+  { file: "g-song-06", tag: "Song", alt: "A song for the judges" },
+  { file: "g-song-07", tag: "Song", alt: "Singing with the big screen behind" },
+  { file: "g-song-08", tag: "Song", alt: "Singer on the big screen" },
+  // Math
+  { file: "gallery-math-1", tag: "Math", alt: "Mental Math Olympiad round in progress" },
+  { file: "g-math-01", tag: "Math", alt: "Racing the clock in the math round" },
+  // Other talent
+  { file: "gallery-other-1", portrait: true, tag: "Other", alt: "Tabla performance" },
+  { file: "g-other-01", tag: "Other", alt: "An act in costume" },
+  { file: "g-other-02", portrait: true, tag: "Other", alt: "Gymnastics on stage" },
 ];
 
-/** Full-length videos — a finale recap + an auditions recap per year. */
-export const GALLERY_VIDEOS: GalleryVideo[] = GALLERY_YEARS.flatMap((year, yi) => [
-  {
-    id: `v-${year}-finale`,
-    src: USE_LOCAL_MEDIA ? local(`gallery/${year}/video-finale.mp4`) : HVIDEOS[yi % HVIDEOS.length],
-    poster: USE_LOCAL_MEDIA ? local(`gallery/${year}/video-finale.jpg`) : flick("concert", 900 + yi, 1280, 720),
-    title: `${year} Finale highlights`,
-    tag: "Finale",
-    year,
-  },
-  {
-    id: `v-${year}-aud`,
-    src: USE_LOCAL_MEDIA ? local(`gallery/${year}/video-auditions.mp4`) : HVIDEOS[(yi + 1) % HVIDEOS.length],
-    poster: USE_LOCAL_MEDIA ? local(`gallery/${year}/video-auditions.jpg`) : flick("performance", 910 + yi, 1280, 720),
-    title: `${year} District auditions recap`,
-    tag: "Auditions",
-    year,
-  },
-]);
+export const GALLERY_PHOTOS: GalleryPhoto[] = GALLERY_2026.map((p, i) => ({
+  id: `p-2026-${i}`,
+  src: ev(p.file),
+  alt: p.alt,
+  tag: p.tag,
+  year: 2026,
+  // every file is 1600px on the long edge (resized on import)
+  width: p.portrait ? 1067 : 1600,
+  height: p.portrait ? 1600 : 1067,
+}));
 
-/** Short vertical reels — a couple of fun clips per year. */
-export const GALLERY_SHORTS: GalleryShort[] = GALLERY_YEARS.flatMap((year, yi) => [
-  {
-    id: `s-${year}-1`,
-    src: USE_LOCAL_MEDIA ? local(`gallery/${year}/reel-1.mp4`) : VVIDEOS[(yi * 2) % VVIDEOS.length],
-    poster: USE_LOCAL_MEDIA ? local(`gallery/${year}/reel-1.jpg`) : flick("performance", 920 + yi, 540, 960),
-    title: `${year} Backstage smiles`,
-    tag: "Auditions",
-    year,
-  },
-  {
-    id: `s-${year}-2`,
-    src: USE_LOCAL_MEDIA ? local(`gallery/${year}/reel-2.mp4`) : VVIDEOS[(yi * 2 + 1) % VVIDEOS.length],
-    poster: USE_LOCAL_MEDIA ? local(`gallery/${year}/reel-2.jpg`) : flick("dance", 930 + yi, 540, 960),
-    title: `${year} Stage walk-on`,
-    tag: "Finale",
-    year,
-  },
-]);
+/** Real event videos / reels only. Empty → the Videos / Reels tabs are hidden.
+ *  Add entries like:
+ *  { id: "v-2026-finale", src: "/images/event-2026/finale.mp4",
+ *    poster: "/images/event-2026/finale.jpg", title: "2026 Finale highlights",
+ *    tag: "Finale", year: 2026 } */
+export const GALLERY_VIDEOS: GalleryVideo[] = [];
+export const GALLERY_SHORTS: GalleryShort[] = [];
 
 /* ---------- latest moments (homepage preview) ---------- */
 /** Curated shots on the home page's "Latest moments" strip. Local files live at
  *  public/images/home/latest-1.jpg … latest-6.jpg. */
-const LATEST_META: { keyword: string; alt: string; tag: GalleryTag }[] = [
-  { keyword: "concert", alt: "Spotlights on the national stage", tag: "Finale" },
-  { keyword: "dance", alt: "Dance audition in motion", tag: "Dance" },
-  { keyword: "singing", alt: "Solo song performance", tag: "Song" },
-  { keyword: "concert", alt: "Crowd cheering at the finale", tag: "Finale" },
-  { keyword: "mathematics", alt: "Mental math round in progress", tag: "Math" },
-  { keyword: "dance", alt: "Group dance set", tag: "Dance" },
+const LATEST_META: { alt: string; tag: GalleryTag }[] = [
+  { alt: "Spotlights on the final-round stage", tag: "Finale" },
+  { alt: "Classical dancer in a closing pose", tag: "Dance" },
+  { alt: "A young singer lost in her song", tag: "Song" },
+  { alt: "Families filling the auditorium", tag: "Finale" },
+  { alt: "Mental math round in progress", tag: "Math" },
+  { alt: "Our youngest dancer steals the show", tag: "Dance" },
 ];
 export const LATEST_MOMENTS: GalleryPhoto[] = LATEST_META.map((m, i) => ({
   id: `lm${i + 1}`,
-  src: USE_LOCAL_MEDIA ? local(`home/latest-${i + 1}.jpg`) : flick(m.keyword, i + 1),
+  src: ev(`latest-${i + 1}`),
   alt: m.alt,
   tag: m.tag,
 }));
 
 /* ---------- category backdrops (Pick your stage) ---------- */
 /** Local files: public/images/categories/<slug>.jpg */
-export const CATEGORY_IMAGES: Record<string, string> = USE_LOCAL_MEDIA
-  ? {
-      dance: local("categories/dance.jpg"),
-      song: local("categories/song.jpg"),
-      "mental-math": local("categories/mental-math.jpg"),
-      "other-talent": local("categories/other-talent.jpg"),
-    }
-  : {
-      dance: flick("dance", 11),
-      song: flick("singing", 12),
-      "mental-math": flick("mathematics", 13),
-      "other-talent": flick("children", 14),
-    };
+export const CATEGORY_IMAGES: Record<string, string> = {
+  dance: ev("cat-dance"),
+  song: ev("cat-song"),
+  "mental-math": ev("cat-mental-math"),
+  "other-talent": ev("cat-other-talent"),
+};
 
 export const PAST_EVENT_TICKER = [
   "2024 · Finale Kolkata",

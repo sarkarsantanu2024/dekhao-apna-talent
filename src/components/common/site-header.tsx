@@ -22,17 +22,17 @@ const NAV = [
   { href: "/contact", label: "Contact" },
 ];
 
-function Wordmark({ onClick }: { onClick?: () => void }) {
+function Wordmark({ onClick, light = false }: { onClick?: () => void; light?: boolean }) {
   return (
     <Link href="/" onClick={onClick} className="group flex items-center gap-3">
-      <span className="relative inline-flex size-9 items-center justify-center rounded-full bg-ink text-gold-soft transition-transform duration-500 group-hover:rotate-[18deg]">
+      <span className={`relative inline-flex size-9 items-center justify-center rounded-full text-gold-soft transition-transform duration-500 group-hover:rotate-[18deg] ${light ? "bg-ink/60 ring-1 ring-[#f3ead9]/25" : "bg-ink"}`}>
         <Star className="size-4" strokeWidth={2} fill="currentColor" />
       </span>
       <span className="flex flex-col leading-none">
-        <span className="font-display text-[1.05rem] font-semibold tracking-tight text-foreground">
-          Dekhao Apna <span className="italic text-gold-deep">Talent</span>
+        <span className={`font-display text-[1.05rem] font-semibold tracking-tight ${light ? "text-[#f8f1e3]" : "text-foreground"}`}>
+          Dekhao Apna <span className={`italic ${light ? "text-gold-soft" : "text-gold-deep"}`}>Talent</span>
         </span>
-        <span className="eyebrow mt-1 text-[0.58rem] text-muted-foreground">
+        <span className={`eyebrow mt-1 text-[0.58rem] ${light ? "text-[#f3ead9]/70" : "text-muted-foreground"}`}>
           Mind Mantra Abacus
         </span>
       </span>
@@ -44,6 +44,8 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const isActive = useIsActive();
+  // Home has a full-width dark photo banner: use light text until scrolled.
+  const light = usePathname() === "/" && !scrolled;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 16);
@@ -81,7 +83,7 @@ export function SiteHeader() {
         }`}
       >
         <div className="container mx-auto flex h-20 items-center justify-between gap-6 px-4 sm:px-6">
-          <Wordmark />
+          <Wordmark light={light} />
 
           <nav className="hidden xl:block">
             <ul className="flex items-center gap-1">
@@ -93,7 +95,9 @@ export function SiteHeader() {
                       href={n.href}
                       aria-current={active ? "page" : undefined}
                       className={`group relative inline-flex items-center px-3.5 py-2 text-[0.82rem] font-medium tracking-tight transition-colors ${
-                        active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+                        light
+                          ? active ? "text-[#f8f1e3]" : "text-[#f3ead9]/75 hover:text-[#f8f1e3]"
+                          : active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
                       }`}
                     >
                       {n.label}

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { createContext, useContext, useState } from "react";
 import { Swiper, SwiperSlide, useSwiperSlide } from "swiper/react";
 import { Autoplay, EffectFade, Pagination, Navigation, Keyboard } from "swiper/modules";
 import { ChevronLeft, ChevronRight, Play } from "lucide-react";
@@ -16,12 +16,25 @@ import "swiper/css/pagination";
  * HERO_MEDIA. Fade transitions, gold pagination, autoplay (videos hold the
  * slide until done), and lazy iframes so only the active embed loads.
  */
-export function HeroMedia() {
+/** "card": framed rounded tile. "bleed": fills its positioned parent edge to
+ *  edge — used as a full-width banner background, copy is overlaid on top. */
+type Variant = "card" | "bleed";
+const VariantCtx = createContext<Variant>("card");
+
+export function HeroMedia({ variant = "card" }: { variant?: Variant }) {
   const [prevEl, setPrevEl] = useState<HTMLElement | null>(null);
   const [nextEl, setNextEl] = useState<HTMLElement | null>(null);
+  const bleed = variant === "bleed";
 
   return (
-    <div className="hero-swiper relative aspect-[4/5] w-full overflow-hidden rounded-[1.75rem] border border-ink/10 bg-ink shadow-float sm:aspect-[4/3] lg:aspect-[5/6]">
+    <VariantCtx.Provider value={variant}>
+    <div
+      className={
+        bleed
+          ? "hero-swiper absolute inset-0 overflow-hidden bg-ink"
+          : "hero-swiper relative aspect-[4/5] w-full overflow-hidden rounded-[1.75rem] border border-ink/10 bg-ink shadow-float sm:aspect-[4/3] lg:aspect-[5/6]"
+      }
+    >
       <Swiper
         modules={[Autoplay, EffectFade, Pagination, Navigation, Keyboard]}
         effect="fade"
@@ -42,11 +55,22 @@ export function HeroMedia() {
       </Swiper>
 
       {/* readability + frame */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-ink/55 via-transparent to-transparent" />
-      <div aria-hidden className="pointer-events-none absolute inset-0 z-10 rounded-[1.75rem] ring-1 ring-inset ring-[#f3ead9]/15" />
+      {bleed ? (
+        <>
+          {/* left wash keeps the overlaid headline legible; top wash for the header */}
+          <div aria-hidden className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-r from-ink/90 via-ink/60 to-ink/10" />
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-10 h-40 bg-gradient-to-b from-ink/70 to-transparent" />
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-48 bg-gradient-to-t from-ink/80 to-transparent" />
+        </>
+      ) : (
+        <>
+          <div aria-hidden className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-ink/55 via-transparent to-transparent" />
+          <div aria-hidden className="pointer-events-none absolute inset-0 z-10 rounded-[1.75rem] ring-1 ring-inset ring-[#f3ead9]/15" />
+        </>
+      )}
 
       {/* arrows */}
-      <div className="absolute bottom-4 right-4 z-20 flex items-center gap-2">
+      <div className={`absolute z-30 flex items-center gap-2 ${bleed ? "bottom-6 right-6 sm:bottom-8 sm:right-10" : "bottom-4 right-4"}`}>
         <button
           ref={setPrevEl}
           type="button"
@@ -65,13 +89,15 @@ export function HeroMedia() {
         </button>
       </div>
     </div>
+    </VariantCtx.Provider>
   );
 }
 
 function Caption({ text }: { text?: string }) {
+  const bleed = useContext(VariantCtx) === "bleed";
   if (!text) return null;
   return (
-    <span className="absolute bottom-4 left-4 z-20 inline-flex items-center gap-2 rounded-full bg-ink/65 px-3.5 py-1.5 text-xs font-medium text-[#f3ead9] backdrop-blur-md">
+    <span className={`absolute z-20 ${bleed ? "bottom-7 right-32 hidden sm:inline-flex sm:bottom-9 sm:right-36" : "bottom-4 left-4 inline-flex"} items-center gap-2 rounded-full bg-ink/65 px-3.5 py-1.5 text-xs font-medium text-[#f3ead9] backdrop-blur-md`}>
       <span className="size-1.5 animate-twinkle rounded-full bg-gold-soft" />
       {text}
     </span>
@@ -79,13 +105,14 @@ function Caption({ text }: { text?: string }) {
 }
 
 function Slide({ slide }: { slide: HeroSlide }) {
+  const bleed = useContext(VariantCtx) === "bleed";
   switch (slide.kind) {
     case "video":
       return <VideoSlide slide={slide} />;
     case "image":
       return (
         <div className="relative size-full">
-          <Image src={slide.src} alt={slide.alt} fill sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
+          <Image src={slide.src} alt={slide.alt} fill sizes={bleed ? "100vw" : "(max-width: 1024px) 100vw, 50vw"} className="object-cover" />
           <Caption text={slide.caption} />
         </div>
       );
