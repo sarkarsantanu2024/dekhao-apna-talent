@@ -42,11 +42,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# AI assistant files
-CLAUDE.md
-AGENTS.md
-.claude/
-
 # package manager lock (team uses alternate manager)
 package-lock.json
 
