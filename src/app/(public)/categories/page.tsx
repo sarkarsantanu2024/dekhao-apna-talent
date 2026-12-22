@@ -16,7 +16,14 @@ const META: Record<string, { Icon: LucideIcon; accent: string }> = {
   "other-talent": { Icon: Sparkles, accent: "var(--c-mint)" },
 };
 
-export const metadata = { title: "Categories" };
+export const metadata = {
+  title: "Categories",
+  description: "Pick your stage: Dance, Song, Mental Math Olympiad, Other Talent and KBB (Kaun Banega Brainist) — categories, fees and what each round involves.",
+  openGraph: {
+    title: "Categories · Dekhao Apna Talent",
+    description: "Pick your stage: Dance, Song, Mental Math Olympiad, Other Talent and KBB (Kaun Banega Brainist) — categories, fees and what each round involves.",
+  },
+};
 
 export default function CategoriesPage() {
   return (

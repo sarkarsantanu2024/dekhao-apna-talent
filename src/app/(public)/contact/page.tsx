@@ -5,7 +5,14 @@ import { ScrollReveal } from "@/components/common/scroll-reveal";
 import { Band } from "@/components/common/playful";
 import { ContactForm } from "@/components/forms/contact-form";
 
-export const metadata = { title: "Contact" };
+export const metadata = {
+  title: "Contact",
+  description: "Contact Dekhao Apna Talent and Mind Mantra Abacus — e-mail, office address in Kolkata and an enquiry form for parents and centre owners.",
+  openGraph: {
+    title: "Contact · Dekhao Apna Talent",
+    description: "Contact Dekhao Apna Talent and Mind Mantra Abacus — e-mail, office address in Kolkata and an enquiry form for parents and centre owners.",
+  },
+};
 
 const CHANNELS: { Icon: LucideIcon; title: string; value: string }[] = [
   { Icon: Phone, title: "Call us", value: "+91 — coming soon" },

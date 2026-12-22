@@ -5,7 +5,14 @@ import { PageHero } from "@/components/common/page-hero";
 import { ScrollReveal } from "@/components/common/scroll-reveal";
 import { Band } from "@/components/common/playful";
 
-export const metadata = { title: "Prize Details" };
+export const metadata = {
+  title: "Prize Details",
+  description: "Cash prizes, medals, certificates and honours for Dekhao Apna Talent finalists in every category.",
+  openGraph: {
+    title: "Prize Details · Dekhao Apna Talent",
+    description: "Cash prizes, medals, certificates and honours for Dekhao Apna Talent finalists in every category.",
+  },
+};
 
 /** Rank accent: gold · silver · bronze/clay · sage */
 const RANK_COLOR = ["#c79233", "#9aa0a6", "#b07a4e", "#4f8a76"];

@@ -8,7 +8,14 @@ import { ScrollReveal } from "@/components/common/scroll-reveal";
 import { MaskReveal } from "@/components/common/mask-reveal";
 import { Band } from "@/components/common/playful";
 
-export const metadata = { title: "About the Event" };
+export const metadata = {
+  title: "About the Event",
+  description: "Dekhao Apna Talent is Mind Mantra Abacus's national-stage talent contest for children aged 6–14 — dance, song, mental math and more, judged by celebrated artists.",
+  openGraph: {
+    title: "About the Event · Dekhao Apna Talent",
+    description: "Dekhao Apna Talent is Mind Mantra Abacus's national-stage talent contest for children aged 6–14 — dance, song, mental math and more, judged by celebrated artists.",
+  },
+};
 
 const JOURNEY: { Icon: LucideIcon; step: string; title: string; body: string }[] = [
   { Icon: Users, step: "Stage 01", title: "District auditions", body: "The judges' team visits district centres on set dates and watches every performance live and in person." },

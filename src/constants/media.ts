@@ -1,18 +1,7 @@
 /**
- * Centralised media URLs — ONE place to point the whole public site at your
- * real event photos & videos.
- *
- * Two modes:
- *   - USE_LOCAL_MEDIA = false → free CDN placeholders (topically-relevant
- *     LoremFlickr photos + Pexels videos). Works out of the box.
- *   - USE_LOCAL_MEDIA = true  → every image/video is read from `/public/images`
- *     using the exact filenames documented in `public/images/README.md`.
- *
- * To go live with real media: drop your files into `public/images/...`, then
- * set USE_LOCAL_MEDIA = true below and refresh. Nothing else to change.
+ * Centralised media URLs — ONE place for every photo on the public site.
+ * All media is served from `/public/images` (no external image hosts).
  */
-
-const USE_LOCAL_MEDIA = false;
 
 /* ---------- helpers ---------- */
 /** A file under /public/images (e.g. local("hero/hero.mp4") → /images/hero/hero.mp4). */
@@ -22,18 +11,6 @@ const local = (path: string) => `/images/${path}`;
  *  used in exactly ONE place on the site — keep it that way when swapping.
  *  The original Drive filename for each is listed in event-2026/_sources.json. */
 const ev = (name: string) => `/images/event-2026/${name}.jpg`;
-
-/* ---------- hero ---------- */
-export const HERO_VIDEO = USE_LOCAL_MEDIA
-  ? {
-      src: local("hero/hero.mp4"),
-      poster: local("hero/hero-poster.jpg"),
-    }
-  : {
-      src: "https://videos.pexels.com/video-files/3196284/3196284-uhd_2560_1440_25fps.mp4",
-      poster:
-        "https://images.pexels.com/photos/1916821/pexels-photo-1916821.jpeg?auto=compress&cs=tinysrgb&w=1920",
-    };
 
 /* ════════════════════════════════════════════════════════════════════════
    HERO MEDIA CAROUSEL  (home page hero, right side)
@@ -48,8 +25,7 @@ export const HERO_VIDEO = USE_LOCAL_MEDIA
      { kind: "facebook", url, caption? }            ← full public FB video/post URL
      { kind: "embed",    url, caption? }            ← any iframe src: live stream, Vimeo…
 
-   To go live: drop files in /public/images/hero/ (see README), flip
-   USE_LOCAL_MEDIA at the top of this file, and edit captions below.
+   To change: drop files in /public/images/ and edit the entries below.
    ════════════════════════════════════════════════════════════════════════ */
 export type HeroSlide =
   | { kind: "video"; src: string; poster: string; caption?: string }

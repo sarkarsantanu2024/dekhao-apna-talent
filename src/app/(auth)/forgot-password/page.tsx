@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { DEVELOPER } from "@/constants";
 
-export const metadata = { title: "Forgot password" };
+export const metadata = { title: "Forgot password", robots: { index: false, follow: false } };
 
 export default function ForgotPasswordPage() {
   const waHref = `https://wa.me/${DEVELOPER.whatsapp}?text=${encodeURIComponent(

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
 import { Providers } from "@/components/providers";
 import { EVENT_NAME, SITE_URL } from "@/constants";
@@ -17,6 +18,7 @@ export const metadata: Metadata = {
     title: `${EVENT_NAME} 2026`,
     description: "Eastern India's biggest talent contest — Dance, Song, Mental Math Olympiad & more.",
     siteName: EVENT_NAME,
+    locale: "en_IN",
   },
   twitter: { card: "summary_large_image" },
   robots: { index: true, follow: true },
@@ -28,6 +30,38 @@ export const metadata: Metadata = {
     ],
     apple: "/images/dat-icon.png",
   },
+};
+
+const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
+
+const JSON_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: "Mind Mantra Abacus",
+      url: SITE_URL,
+      logo: `${SITE_URL}/images/dat-icon.png`,
+      email: "info@dekhaoapnatalent.com",
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: "17/K/6, Dakhindari Road, Near Ultadanga",
+        addressLocality: "Kolkata",
+        postalCode: "700048",
+        addressRegion: "West Bengal",
+        addressCountry: "IN",
+      },
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: EVENT_NAME,
+      url: SITE_URL,
+      inLanguage: "en-IN",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+  ],
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -44,7 +78,21 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         />
       </head>
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
+        {/* Structured data for search engines (organiser + website). */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD).replace(/</g, "\\u003c") }}
+        />
         <Providers>{children}</Providers>
+        {/* Google Analytics 4 — loads only when NEXT_PUBLIC_GA_ID is set (e.g. G-XXXXXXX). */}
+        {GA_ID && (
+          <>
+            <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />
+            <Script id="ga4" strategy="afterInteractive">
+              {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',${JSON.stringify(GA_ID)});`}
+            </Script>
+          </>
+        )}
       </body>
     </html>
   );

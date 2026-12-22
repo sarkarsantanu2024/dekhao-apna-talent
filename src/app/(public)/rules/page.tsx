@@ -4,7 +4,14 @@ import { PageHero } from "@/components/common/page-hero";
 import { ScrollReveal } from "@/components/common/scroll-reveal";
 import { Band } from "@/components/common/playful";
 
-export const metadata = { title: "Competition Guidelines" };
+export const metadata = {
+  title: "Competition Guidelines",
+  description: "Simple rules for every Dekhao Apna Talent category — eligibility, rounds and what to prepare.",
+  openGraph: {
+    title: "Competition Guidelines · Dekhao Apna Talent",
+    description: "Simple rules for every Dekhao Apna Talent category — eligibility, rounds and what to prepare.",
+  },
+};
 
 const RULES: { title: string; fee: string; Icon: LucideIcon; accent: string; items: string[] }[] = [
   {

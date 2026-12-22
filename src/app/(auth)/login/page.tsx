@@ -4,7 +4,7 @@ import { LoginForm } from "@/components/forms/login-form";
 import { FacebookIcon, WhatsappIcon } from "@/components/common/social-icons";
 import { BRAND_ICON, DEVELOPER, EVENT_NAME, PRESENTED_BY } from "@/constants";
 
-export const metadata = { title: "Sign in" };
+export const metadata = { title: "Sign in", robots: { index: false, follow: false } };
 
 export default function LoginPage() {
   return (

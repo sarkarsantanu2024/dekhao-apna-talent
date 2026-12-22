@@ -30,7 +30,11 @@ export function LoginForm() {
       setErr(null);
       const res = await signIn("credentials", { ...values, redirect: false });
       if (res?.error) {
-        setErr("Invalid user ID or password.");
+        setErr(
+          res.code === "too_many_attempts"
+            ? "Too many failed attempts. Please wait 15 minutes and try again."
+            : "Invalid user ID or password.",
+        );
         toast.error("Login failed");
         return;
       }
